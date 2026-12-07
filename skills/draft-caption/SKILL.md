@@ -58,7 +58,12 @@ up.
 
 - **An item already on the board.** Read it with `get_item(ref="<key>")`
   and keep its title, dates and current description. If the request names
-  no item, ask which one. Don't pick one from a search. On a board with a
+  no item, ask which one. Don't pick one from a search. A request for
+  "tomorrow's" or "this week's" post of a series names its item when
+  exactly one item has that day as its `target_date` and the series in
+  its title: find it with
+  `find_items(query="<the series, in a word or two>", limit=5)`. When
+  several match, or none, ask. On a board with a
   notes part, split the current description at the first line made only
   of three or more dashes: above it is the current caption, below it the
   current notes. A read may show that line as `---`, whatever was
@@ -74,7 +79,20 @@ up.
 Ask what the post is, if the request doesn't say: the dish or subject,
 the one thing a reader should take from it, and the link, if it has one.
 Write the caption from that, in the person's own words where they gave
-any. Don't invent facts, such as times, quantities or names.
+any. Don't invent facts, such as times, quantities or names, and don't
+add a flourish they didn't say, such as "you'll want seconds":
+paraphrase what they gave, no more.
+
+**"The standard hashtags" or "the usual tags"** means the set this kind
+of post already carries. The board's finished posts are the record: call
+`find_items(query="<the series, in a word or two>", state="done", limit=5)`
+and read the hashtag line those posts end with. Use that set as it is,
+and say where it came from when you show the draft. If the past posts
+disagree, or there are none, ask. Don't make up a set.
+
+**When the person rewrites one part of a draft,** such as the body, use
+their text word for word, keep the other parts exactly as last shown,
+and show the whole draft again before any write.
 
 Shape it the way it will be read as plain text:
 
@@ -92,7 +110,14 @@ Shape it the way it will be read as plain text:
 
 **The notes,** on a board with a notes part, are drafted only when the
 request asks for them or gives them. Write them as plain text, from what
-the request says, and don't invent facts for them either. When the
+the request says, and don't invent facts for them either. Before
+drafting them, read the notes on earlier items of the same series or
+format, which
+`find_items(iteration="<the previous cycle>", limit=50)` returns with
+their full descriptions, and follow their wording and structure, so
+whoever produces the piece gets the format they know. Don't carry a
+length or a timing over from old notes unless the person confirms it.
+When the
 request is for the caption alone and the item already has notes, keep the
 notes exactly as you read them. When it changes only the notes, keep the
 caption exactly as you read it.

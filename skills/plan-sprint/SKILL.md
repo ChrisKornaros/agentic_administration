@@ -53,6 +53,18 @@ fixes the board, so list the problems for them. Note `naming.iteration`,
    limit comes back, read again with a larger one.
 2. **Keep what's unfinished:** every item whose state is neither `done`
    nor `cancelled`.
+   - **Cancelled instead of carried over, when the PM asks.** A board of
+     dated work, such as a content calendar, often closes a cycle by
+     cancelling what's left, because a missed dated slot has no place in
+     the next cycle. Then the plan moves nothing: after the close, each
+     unfinished item is set to `cancelled` (step 5).
+   - Leave the cycle's epic out of the cancel unless the PM names it, and
+     ask whether it should be marked done. Its state is the PM's call.
+   - Name each item that isn't a dated slot, such as an admin item, so
+     the PM sees that it is cancelled too.
+   - When the PM also wants the next cycle planned, on a board whose
+     templates set a cadence, don't create it here. Hand that to the
+     plan-cycle skill, and show both plans together for one yes.
 3. **Keep each task with its story or bug.** A task's `parent.id` is its
    parent's `id`.
    - If the parent is also unfinished, the task moves with it, in the
@@ -102,7 +114,8 @@ Show it in plain words:
   created, and whether it starts now (its dates cover today) or later. If
   it exists, list what's already in it by key.
 - **Carried over:** each unfinished item by key, title and state, with its
-  tasks under it.
+  tasks under it. Or **Cancelled** instead, when the PM asked for that
+  (step 3), with the epic's state as its own question.
 - **From the backlog:** each pick by key and title.
 - **Needs a decision:** the tasks from step 3 whose parent isn't moving.
 - **Open issues with no board item:** each by number, title and URL, if
@@ -131,9 +144,17 @@ one must close before the next one can start.
    because someone finished or added work in the meantime, show the
    difference and wait for another yes.
 4. **Move.** Call `move_to_iteration(items=[…], iteration="<next>")` once,
-   with the carried-over items, their tasks and the backlog picks.
+   with the carried-over items, their tasks and the backlog picks. When
+   the plan cancels the leftovers instead, call
+   `update_item(ref="<key>", state="cancelled")` for each one, and move
+   only the backlog picks, if there are any.
 5. **Check.** Call `find_items(iteration="<next>", limit=200)` and confirm
-   that every moved key is there.
+   that every moved key is there. Check a cancel with
+   `find_items(iteration="<old>", limit=200)`: each cancelled key is
+   still in the old iteration, in its new state. Judge membership only by
+   these reads. A reply to `update_item`, or a read by key, may show
+   `iteration` as null for an item that is in one (Plane does), so a null
+   there isn't a lost move.
 
 **If a write fails:**
 - **Rate limit, edge wall, or tracker unreachable:** wait as the message

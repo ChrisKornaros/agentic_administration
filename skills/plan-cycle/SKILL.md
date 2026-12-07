@@ -46,7 +46,9 @@ its kind and options),
 - **The cycle** is the one the PM names, or else the one after the active
   one by the board's naming. With `YYYYMM`, "plan November" is `202611`,
   from 2026-11-01 to 2026-11-30. For any other pattern, ask the PM for the
-  name and dates.
+  name and dates. When the PM gives a start day ("we start Monday the
+  7th"), that day is the cycle's first day instead of the 1st, and the
+  plan's id and the epic's dates follow it. Say so in the write-up.
 - If it's already in the board's `iterations`, read it with
   `get_iteration("<cycle>")` and use its dates as they are. If it's
   closed, stop and say so.
@@ -79,8 +81,13 @@ The server makes each item's external id `<id>/<part>`, for example
    sprints, and its dates span the cycle.
 2. **The slots.** For each slot template, make one slot on every day of the
    cycle whose weekday is in its `days`. If the cycle is already active,
-   leave out the days already past. Each slot takes the template's
-   feature, labels, state and field values. Its day goes into
+   leave out the days already past. When the PM says a weekday has
+   nothing, drop that template's slots on that day, even all of a
+   template's slots, and say so. Each slot takes the template's
+   feature, labels, state and field values. When the template's feature
+   is null and the PM says what a weekday holds, suggest the board
+   feature that fits, from `containers`, and mark it as your suggestion
+   in the write-up. Its day goes into
    `target_date`, `start_date` or both, as the template's `dates` says.
    Its parent is the epic, and it goes in the cycle.
 3. **Titles and descriptions.** Ask the PM what each slot is, such as a
@@ -96,7 +103,11 @@ The server makes each item's external id `<id>/<part>`, for example
    - **Title:** the PM's, written in the board's `naming.item_case`. With
      none, the template's own title pattern fills it. Without a pattern,
      use a placeholder of the template's name and the day, such as
-     "Post For Monday, November 2".
+     "Post For Monday, November 2". When the PM gives a weekday's kind
+     but not its specifics, put the kind in the placeholder instead
+     ("Soup Recipe For Wednesday, November 4"). A recurring series keeps
+     the title the board already uses for it, so check the previous
+     cycle's titles.
    - **Description:** the PM's text goes where the template's skeleton
      says `{description}`. With no text, the item gets the skeleton alone.
      A skeleton without `{description}` takes no text.
