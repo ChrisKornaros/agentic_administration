@@ -6,10 +6,11 @@ model, which must pass the schema so the examples teach a valid shape, the
 arguments they pass, which must be the tools' own, plan-sprint's order (reads
 and one yes, then close, create, move), plan-cycle's (reads and checks and
 one yes, then the cycle, the epic, its slots and a read-back) and groom's
-(reads and one yes, then a fresh read before each update), and draft-caption's
+(reads and one yes, then a fresh read before each update), draft-caption's
 (reads and one yes, then one update and a read-back; its worked examples must
 meet the calendar example's own caption rules, and the second keeps the filed
-caption above the notes separator)."""
+caption above the notes separator), and bulk-update's (filtered reads and one
+yes, then the updates and one more read)."""
 
 import json
 import re
@@ -36,7 +37,7 @@ from tests.test_service import service
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 CREATE = {"create-story": {"story"}, "create-bug": {"bug"}, "create-epic": {"epic", "story"}}
-NAMES = ["intake", *CREATE, "plan-sprint", "plan-cycle", "groom", "draft-caption"]
+NAMES = ["intake", *CREATE, "plan-sprint", "plan-cycle", "groom", "draft-caption", "bulk-update"]
 READS = {"describe_board", "find_items", "get_item", "get_iteration", *DOC_TOOLS, *ISSUE_TOOLS}
 ROLLOVER = ["close_iteration", "create_iteration", "move_to_iteration"]  # Jira: one active sprint
 CALL = re.compile(r"\b([a-z]+(?:_[a-z]+)+)\(")  # describe_board(), propose_item(intake=…)
@@ -50,7 +51,7 @@ FULL_READ = {  # a read that must see everything: an iteration's items, the revi
 }
 CYCLE_ITEM = re.compile(r"`(\d{8}-cycle)/(([a-z]+)-(\d{4}-\d{2}-\d{2}))`")  # plan-cycle's example external id
 JSON_BLOCK = re.compile(r"```json\n(.*?)```", re.S)
-ENTRY = ["intake", "plan-sprint", "plan-cycle", "groom", "draft-caption"]  # each starts a request, so each picks its board (D43)
+ENTRY = ["intake", "plan-sprint", "plan-cycle", "groom", "draft-caption", "bulk-update"]  # each starts a request, so each picks its board (D43)
 BOARD_STEP = (
     "If it returns `boards`, the server serves several. Use the board the request names, by its name, its project "
     "or its description. If it names none, list the boards with their descriptions and ask which one. Don't choose "
@@ -305,3 +306,24 @@ def test_draft_caption_notes_example_keeps_the_filed_caption_above_the_line():
 def test_plan_cycle_points_a_slots_caption_at_draft_caption():
     assert "draft-caption" in read("plan-cycle")[1]
     assert "`notes_separator`" in read("plan-cycle")[1]  # the notes ride the slot's description
+
+
+def test_plan_sprint_cancels_leftovers_only_after_the_close():
+    _, body = read("plan-sprint")
+    plan, _, rollover = body.partition("## 5. Roll over")
+    assert "Cancelled instead of carried over, when the PM asks." in " ".join(plan.split())
+    assert rollover.index("close_iteration(") < rollover.index('update_item(ref="<key>", state="cancelled")')
+
+
+def test_bulk_update_selects_on_filtered_reads_then_updates_after_one_yes():
+    _, body = read("bulk-update")
+    select, sep, change = body.partition("## 4. Change")
+    assert sep, "bulk-update has no change section"
+    assert "yes" in select and set(CALL.findall(select)) <= READS  # the yes comes before any write
+    assert set(CALL.findall(body)) - READS == {"update_item"}  # its only write
+    assert "Don't list the whole board." in body and "find_items()" not in body  # every read has a filter
+    limits = re.findall(r"find_items\([a-z]+=\"[^\"]*\"(?:, limit=(\d+))?\)", body)
+    assert limits and all(limit and int(limit) >= 100 for limit in limits)  # the tool's default is 20
+    check = change.partition("## 5. Check")[2]
+    assert change.index("update_item(") < change.index("## 5. Check") and "find_items(" in check
+    assert "Nothing is deleted" in body

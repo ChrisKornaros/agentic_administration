@@ -494,6 +494,12 @@ it.
   It changes nothing else on the item. On a board with a
   `notes_separator`, it keeps the production notes below the line, or
   writes them when asked, and checks the caption above it alone.
+- **`bulk-update`** makes one change to a set of items already on the
+  board, such as a cycle's items moved to in progress or an epic's
+  stories given a new date. It reads the set with a filter, leaves out
+  the items already there or finished, and shows each item with its
+  value now. After one yes, it updates each item and checks the set with
+  one more read.
 - **`groom`** is the product owner's pass over what carries the review
   label. Where the host has the docs, it first reads the team's review
   rules there, such as a definition of ready. It proposes fixes to each
@@ -801,7 +807,7 @@ agentic_administration/
 ├── .github/workflows/ # test.yml: the offline tests on every push and pull request
 ├── server/            # the board MCP server, the canonical model, the board config, secrets
 ├── adapters/          # base.py (the interface and errors), plane/, jira/, clickup/, README.md (writing one)
-├── skills/            # intake, create-story, create-bug, create-epic, plan-sprint, plan-cycle, draft-caption, groom
+├── skills/            # intake, create-story, create-bug, create-epic, plan-sprint, plan-cycle, draft-caption, bulk-update, groom
 ├── schema/            # the intake record and its Markdown rendering
 ├── knowledge/         # the Markdown → Confluence publisher and the docs MCP server
 ├── issues/            # the open-issues MCP server: one read tool over a code host

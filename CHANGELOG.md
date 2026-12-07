@@ -10,6 +10,23 @@ entry says how.
 
 ### Added
 
+- **The `bulk-update` skill.** One change to a set of items already on
+  the board, picked by iteration, state, label or parent. It reads the
+  set with a filter, leaves out the items already there or finished,
+  shows each item with its value now, and after one yes updates each
+  item and checks the set with one more read. No new tool.
+- **What a month of calendar planning taught the skills.** `plan-sprint`
+  can cancel a cycle's leftovers instead of carrying them over, when the
+  PM asks, after the close, with the epic's state as its own question.
+  `plan-cycle` takes a start day other than the 1st, drops a weekday the
+  PM says holds nothing, suggests a feature for a template without one,
+  and keeps a recurring series' title. `draft-caption` takes "the usual
+  hashtags" from the series' finished posts, finds "tomorrow's" post by
+  its date and series, adds no flourish, keeps the parts of a draft the
+  person didn't rewrite, and follows the format of earlier notes. All of
+  them judge iteration membership by `find_items(iteration=…)` alone,
+  since a read by key may show it as null.
+
 - **A ClickUp adapter, its read side.** A third `backend`, `clickup`
   ([examples/boards/clickup.example.toml](examples/boards/clickup.example.toml)):
   the board is one Space of a workspace, named by `workspace` and `space`,
