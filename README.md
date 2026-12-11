@@ -701,6 +701,69 @@ with none, it serves no tools:
 uv run python -m issues serve --config boards/<name>.toml   # stdio
 ```
 
+## Telemetry (optional)
+
+Off by default: the plugin and the examples start the servers with no
+telemetry, and nothing is sent anywhere. A host that runs an
+[OpenTelemetry](https://opentelemetry.io/) Collector can turn it on for
+its own servers.
+
+**What is sent.** The `mcp` SDK makes one span for each message a server
+receives (`initialize`, `tools/list`, `tools/call find_items`). A tool
+call's span carries the tool's name, the protocol version and the request
+id. It carries no arguments and no results, so no item text. This repo
+adds no span, metric or log record of its own.
+
+**Turning it on.** Add the `otel` dependency group and the wrapper to the
+host's server command, and name the Collector in the server's environment:
+
+```sh
+uv run --group otel opentelemetry-instrument python -m server boards/<name>.toml
+```
+
+```sh
+OTEL_SERVICE_NAME=agentic_administration
+OTEL_TRACES_EXPORTER=otlp
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector>:4318
+OTEL_EXPORTER_OTLP_TIMEOUT=2
+OTEL_BSP_SCHEDULE_DELAY=1000
+```
+
+The same goes for `python -m knowledge serve` and `python -m issues serve`.
+A host passes these in the server's own `env`: Claude Code hands its
+environment to no MCP server.
+
+- **The exporter is `otlp`, never `console`.** Standard out is the MCP
+  protocol; a span printed there breaks the session.
+- **`OTEL_EXPORTER_OTLP_TIMEOUT` is in seconds** in the Python SDK. It
+  bounds how long a server takes to exit when no Collector answers: about
+  7 seconds without it, about 1 second at `2`. Calls are answered either
+  way.
+- **`OTEL_BSP_SCHEDULE_DELAY` is in milliseconds.** Spans leave in
+  batches, every 5 seconds unless this says otherwise. A server whose
+  input is closed sends what it holds before it exits. A server that is
+  killed sends nothing more: at `1000`, the span of a call that ended 2.5
+  seconds before the kill had already left; at the default it was lost.
+- **No web-request spans, on purpose.** The group holds no
+  instrumentation package. `opentelemetry-instrumentation-urllib` would
+  add a span for each request to the tracker with its full URL, whose
+  query string can carry search text, and it adds a trace header to those
+  requests. Without it, the tracker sees the same requests as before.
+- **Cost:** the first answer came after about 0.5 seconds, against about
+  0.3 without the wrapper.
+
+**Taking it out.** Drop `--group otel opentelemetry-instrument` from the
+command, or set `OTEL_SDK_DISABLED=true`, which sends nothing.
+
+Seen on one machine against a local stand-in for the Collector, with the
+`issues` server and a test driver. Not tried: a real Collector, a real
+host, a failing call's span, and whether a host's own trace continues
+into a server's spans (the SDK reads a `traceparent` from a request's
+`_meta`).
+
 ## Proving an adapter
 
 The conformance suite proves an adapter against a **throwaway** project

@@ -99,6 +99,8 @@ Per task: write "done when `<command>` shows `<result>`" before coding.
   needs its reason in the PR plus a `/substrate-preflight`. `claude-agent-sdk` (`>=0.2.160,<0.3`) is
   not one: it is the optional `agent-sdk` dependency group, for the example alone. Nor is `microsoft-teams-apps`
   (`>=2.2.1,<3`): the optional `teams` group, for `examples/teams/bot.py`, installed in CI so its tests run.
+  Nor is the `otel` group (the OpenTelemetry SDK and OTLP exporter): telemetry is a host's choice and off by
+  default (README → Telemetry); the group holds no instrumentation package, and [tests/test_telemetry.py](tests/test_telemetry.py) holds both.
 - **Layering:** adapters stay mechanical ([adapters/base.py](adapters/base.py)). Conventions (the review
   label, `external_id` = `intake_id[/part]`, propose → commit with a 30-minute token (the draft is also a JSON file under `AGENTIC_ADMIN_DRAFTS`, by default the user's cache, so it outlasts a server restart; empty keeps it in memory), title-case
   warnings, the template fill) live in [server/service.py](server/service.py); [server/mcp_app.py](server/mcp_app.py) only
