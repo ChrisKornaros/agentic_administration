@@ -33,6 +33,11 @@ mcp_servers:
       # go to a writable path instead of the repo.
       UV_PROJECT_ENVIRONMENT: /opt/data/profiles/po/mcp/venv
       UV_CACHE_DIR: /opt/data/profiles/po/mcp/uv-cache
+      # Only to send telemetry (README → Telemetry; off without it): put
+      # `--group, otel,` after `--no-dev,` and `opentelemetry-instrument,`
+      # before `python,` in args above, and add the OTEL_ variables the
+      # README lists here, with the Collector's address as the container
+      # reaches it.
     connect_timeout: 120  # the first start builds the venv
     tools:
       include: [describe_board, find_items, get_item, get_iteration, propose_item,

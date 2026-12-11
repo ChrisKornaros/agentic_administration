@@ -10,6 +10,15 @@ entry says how.
 
 ### Added
 
+- **Optional telemetry, off by default.** A new `otel` dependency group
+  (the OpenTelemetry SDK and its OTLP exporter over HTTP) lets a host
+  start a server under `opentelemetry-instrument`; the `mcp` SDK then
+  sends one span per message, a tool call's with the tool's name and no
+  arguments or results. The plugin and the examples are unchanged and
+  send nothing. No web-request spans. The README's Telemetry section has
+  the variables and what was seen. The lock file's `opentelemetry-api`,
+  which `mcp` already brought, moves from 1.45.2 to 1.46.1. Not run
+  against a real Collector or a real host yet.
 - **The `bulk-update` skill.** One change to a set of items already on
   the board, picked by iteration, state, label or parent. It reads the
   set with a filter, leaves out the items already there or finished,
